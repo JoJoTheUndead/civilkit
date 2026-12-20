@@ -39,3 +39,35 @@ def test_square_footing_sizing():
 def test_footing_moment():
     # qu=280 kPa, cantilever (2.25-0.45)/2=0.9 m -> 280*0.81/2=113.4
     assert footings.moment_at_column_face(280, 2.25, 0.45) == pytest.approx(113.4)
+
+
+def test_shear_design_hand_checked():
+    # b=300, d=540, fc=28: Vc = 0.17*sqrt(28)*300*540/1000 = 145.7 kN
+    s = design.shear_design(vu_kn=200, b_mm=300, d_mm=540, fc_mpa=28,
+                            fy_mpa=420, av_mm2=157)
+    assert s.vc_kn == pytest.approx(145.7, rel=0.01)
+    assert s.vs_required_kn == pytest.approx(200 / 0.75 - s.vc_kn)
+    assert s.shear_reinforcement_required
+    assert s.stirrup_spacing_mm <= s.max_spacing_mm
+
+
+def test_shear_not_required_for_small_vu():
+    s = design.shear_design(vu_kn=40, b_mm=300, d_mm=540, fc_mpa=28,
+                            fy_mpa=420, av_mm2=157)
+    assert not s.shear_reinforcement_required
+    assert s.stirrup_spacing_mm is None
+
+
+def test_diagrams_udl():
+    from civilkit import diagrams
+    xs, shear, moment = diagrams.simply_supported_udl(w=10, length=6, points=13)
+    assert shear[0] == pytest.approx(30)
+    assert max(moment) == pytest.approx(45)
+    assert moment[0] == pytest.approx(0)
+
+
+def test_manning_flow():
+    from civilkit import hydraulics
+    q = hydraulics.rectangular_channel_flow(width_m=2, depth_m=1, slope=0.001)
+    # A=2, R=0.5, V=(1/0.013)*0.5^(2/3)*sqrt(0.001)=1.53, Q=3.07 m3/s
+    assert q == pytest.approx(3.07, rel=0.02)
