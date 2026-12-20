@@ -71,3 +71,28 @@ def test_manning_flow():
     q = hydraulics.rectangular_channel_flow(width_m=2, depth_m=1, slope=0.001)
     # A=2, R=0.5, V=(1/0.013)*0.5^(2/3)*sqrt(0.001)=1.53, Q=3.07 m3/s
     assert q == pytest.approx(3.07, rel=0.02)
+
+
+def test_short_column_capacity():
+    # 400x400, Ast=8x25=3927 mm2, fc=28, fy=420
+    cap = design.short_column_capacity(160000, 3927, 28, 420)
+    po = (0.85 * 28 * (160000 - 3927) + 420 * 3927) / 1000
+    assert cap.po_kn == pytest.approx(po)
+    assert cap.phi_pn_max_kn == pytest.approx(0.52 * po)
+
+
+def test_lrfd_governing():
+    from civilkit import loads
+    name, value = loads.governing_combination(dead=100, live=80)
+    assert name == "1.2D+1.6L+0.5Lr" and value == pytest.approx(248)
+    # Uplift: wind suction dominates the minimum combination
+    combos = loads.lrfd_combinations(dead=100, wind=-150)
+    assert combos["0.9D+1.0W"] == pytest.approx(-60)
+
+
+def test_surveying():
+    from civilkit import surveying
+    assert surveying.azimuth_to_bearing(45) == "N 45 E"
+    assert surveying.azimuth_to_bearing(225) == "S 45 W"
+    e, n = surveying.next_point(0, 0, 100, 90)  # due east
+    assert e == pytest.approx(100) and n == pytest.approx(0, abs=1e-9)
