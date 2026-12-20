@@ -1,0 +1,71 @@
+# CivilKit 🏗️
+
+Small, tested civil-engineering calculation helpers in pure Python —
+built for students and engineers who need quick, reliable numbers for
+beams, sections, concrete mixes, rebar, and earth pressure.
+
+> ⚠️ For education and preliminary estimates only. Always verify
+> designs against the governing code and a licensed engineer.
+
+## Install
+
+```bash
+pip install .
+```
+
+## Quick start
+
+```python
+from civilkit import beams, concrete, rebar, soil
+
+# Simply supported beam, 10 kN/m over a 6 m span
+r = beams.simply_supported_udl(w=10, length=6)
+print(r.max_moment)          # 45.0 kN*m
+
+# Material quantities for 2 m3 of M20 nominal-mix concrete
+q = concrete.nominal_mix_quantities("M20", 2.0)
+print(q.cement_bags, q.sand_m3, q.aggregate_m3)
+
+# Rebar: unit weight of a 16 mm bar
+print(rebar.bar_weight_kg_per_m(16))   # ~1.58 kg/m
+
+# Rankine active thrust on a 3 m wall, phi = 30 degrees
+print(soil.active_thrust_kn_per_m(18, 3, 30))  # 27.0 kN/m
+```
+
+## Command line
+
+```bash
+civilkit beam --w 10 --span 6
+civilkit mix --grade M20 --volume 2
+civilkit rebar --diameter 16 --count 4
+civilkit soil --phi 30 --height 3
+```
+
+## Modules
+
+| Module | What it does |
+|---|---|
+| `civilkit.beams` | Reactions, shear, moment, deflection for common beam/load cases |
+| `civilkit.sections` | Area, moment of inertia, section modulus (rectangle, circle, tube) |
+| `civilkit.concrete` | Nominal mix proportions and material quantities (M5–M25) |
+| `civilkit.rebar` | Bar area, unit weight, bars required, spacing |
+| `civilkit.soil` | Rankine active/passive earth pressure |
+| `civilkit.units` | Imperial → SI conversions |
+
+## Roadmap
+
+- [ ] ACI 318 flexural design helpers (singly/doubly reinforced beams)
+- [ ] Column interaction basics
+- [ ] Footing sizing (isolated, combined)
+- [ ] Shear force / bending moment diagrams (matplotlib)
+- [ ] Arabic documentation for Saudi university students
+
+## Contributing
+
+Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Every formula should come with a test and a reference (textbook or code clause).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

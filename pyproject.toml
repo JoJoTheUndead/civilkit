@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "civilkit"
+version = "0.1.0"
+description = "Small, tested civil-engineering calculation helpers (beams, sections, concrete mixes, rebar, earth pressure)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Fahad" }]
+keywords = ["civil-engineering", "structural", "concrete", "rebar", "geotechnical"]
+
+[project.scripts]
+civilkit = "civilkit.cli:main"
+
+[tool.setuptools]
+packages = ["civilkit"]
