@@ -55,12 +55,14 @@ civilkit soil --phi 30 --height 3
 | `civilkit.footings` | Isolated square footing sizing |
 | `civilkit.diagrams` | Shear/moment diagram data |
 | `civilkit.hydraulics` | Manning open-channel flow |
+| `civilkit.loads` | ASCE 7 LRFD load combinations |
+| `civilkit.surveying` | Bearings, azimuths, traverse coordinates |
 | `civilkit.units` | Imperial → SI conversions |
 
 ## Roadmap
 
 - [x] ACI 318 flexural design helpers (singly reinforced beams)
-- [ ] Column interaction basics
+- [x] Short column axial capacity (interaction diagram next)
 - [x] Footing sizing (isolated square; combined next)
 - [ ] Shear force / bending moment diagrams (matplotlib)
 - [x] Arabic documentation for Saudi university students ([README.ar.md](README.ar.md))

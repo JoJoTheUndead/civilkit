@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-21
+- `civilkit.loads`: ASCE 7 LRFD load combinations + governing combo.
+- Short column axial capacity (ACI 318, tied/spiral) in `civilkit.design`.
+- `civilkit.surveying`: azimuth/bearing conversion, traverse coordinates.
+
 ## 0.3.0 — 2026-12-21
 - ACI 318 one-way shear design (Vc, Vs, stirrup spacing) in `civilkit.design`.
 - `civilkit.diagrams`: shear/moment diagram data + ASCII rendering.
