@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-21
+- ACI 318 one-way shear design (Vc, Vs, stirrup spacing) in `civilkit.design`.
+- `civilkit.diagrams`: shear/moment diagram data + ASCII rendering.
+- `civilkit.hydraulics`: Manning open-channel flow.
+- Closes issues #1 and #2.
+
 ## 0.2.0 — 2026-12-21
 - `civilkit.design`: ACI 318 flexural design (beta1, balanced/minimum
   steel, moment capacity with phi from epsilon_t, required steel).

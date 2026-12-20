@@ -53,6 +53,8 @@ civilkit soil --phi 30 --height 3
 | `civilkit.soil` | Rankine active/passive earth pressure |
 | `civilkit.design` | ACI 318 flexural design (capacity, required/minimum steel) |
 | `civilkit.footings` | Isolated square footing sizing |
+| `civilkit.diagrams` | Shear/moment diagram data |
+| `civilkit.hydraulics` | Manning open-channel flow |
 | `civilkit.units` | Imperial → SI conversions |
 
 ## Roadmap
@@ -62,7 +64,8 @@ civilkit soil --phi 30 --height 3
 - [x] Footing sizing (isolated square; combined next)
 - [ ] Shear force / bending moment diagrams (matplotlib)
 - [x] Arabic documentation for Saudi university students ([README.ar.md](README.ar.md))
-- [ ] Doubly reinforced beams and shear design (ACI 318)
+- [x] Shear design (ACI 318)
+- [ ] Doubly reinforced beams (ACI 318)
 - [ ] Publish to PyPI
 
 ## Contributing
