@@ -51,15 +51,19 @@ civilkit soil --phi 30 --height 3
 | `civilkit.concrete` | Nominal mix proportions and material quantities (M5–M25) |
 | `civilkit.rebar` | Bar area, unit weight, bars required, spacing |
 | `civilkit.soil` | Rankine active/passive earth pressure |
+| `civilkit.design` | ACI 318 flexural design (capacity, required/minimum steel) |
+| `civilkit.footings` | Isolated square footing sizing |
 | `civilkit.units` | Imperial → SI conversions |
 
 ## Roadmap
 
-- [ ] ACI 318 flexural design helpers (singly/doubly reinforced beams)
+- [x] ACI 318 flexural design helpers (singly reinforced beams)
 - [ ] Column interaction basics
-- [ ] Footing sizing (isolated, combined)
+- [x] Footing sizing (isolated square; combined next)
 - [ ] Shear force / bending moment diagrams (matplotlib)
-- [ ] Arabic documentation for Saudi university students
+- [x] Arabic documentation for Saudi university students ([README.ar.md](README.ar.md))
+- [ ] Doubly reinforced beams and shear design (ACI 318)
+- [ ] Publish to PyPI
 
 ## Contributing
 
