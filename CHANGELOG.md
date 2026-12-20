@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-12-21
+- `civilkit.geotech`: Terzaghi bearing capacity.
+- `civilkit.transportation`: horizontal curves, stopping sight distance.
+- Community health files: code of conduct, issue templates.
+
 ## 0.4.0 — 2026-12-21
 - `civilkit.loads`: ASCE 7 LRFD load combinations + governing combo.
 - Short column axial capacity (ACI 318, tied/spiral) in `civilkit.design`.

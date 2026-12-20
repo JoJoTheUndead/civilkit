@@ -57,6 +57,8 @@ civilkit soil --phi 30 --height 3
 | `civilkit.hydraulics` | Manning open-channel flow |
 | `civilkit.loads` | ASCE 7 LRFD load combinations |
 | `civilkit.surveying` | Bearings, azimuths, traverse coordinates |
+| `civilkit.geotech` | Terzaghi bearing capacity |
+| `civilkit.transportation` | Horizontal curves, stopping sight distance |
 | `civilkit.units` | Imperial → SI conversions |
 
 ## Roadmap
