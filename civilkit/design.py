@@ -117,3 +117,23 @@ def shear_design(vu_kn, b_mm, d_mm, fc_mpa, fy_mpa, av_mm2, lambda_factor=1.0):
         spacing = av_mm2 / min_av_per_s
     return ShearDesign(vc, phi * vc, vs_required, min(spacing, max_spacing),
                        max_spacing, True)
+
+
+@dataclass
+class ColumnCapacity:
+    po_kn: float
+    phi_pn_max_kn: float
+    steel_ratio: float
+
+
+def short_column_capacity(ag_mm2, ast_mm2, fc_mpa, fy_mpa, spiral=False):
+    """ACI 318 maximum design axial strength of a short tied/spiral column.
+
+    Po = 0.85 fc' (Ag - Ast) + fy Ast
+    phi*Pn,max = 0.80*0.65*Po (tied) or 0.85*0.75*Po (spiral)
+    """
+    if min(ag_mm2, ast_mm2, fc_mpa, fy_mpa) <= 0 or ast_mm2 >= ag_mm2:
+        raise ValueError("check section inputs")
+    po = (0.85 * fc_mpa * (ag_mm2 - ast_mm2) + fy_mpa * ast_mm2) / 1000  # kN
+    factor = 0.85 * 0.75 if spiral else 0.80 * 0.65
+    return ColumnCapacity(po, factor * po, ast_mm2 / ag_mm2)
