@@ -3,7 +3,7 @@
 For education and preliminary estimates. Always verify designs
 against the governing code and a licensed engineer.
 """
-from . import beams, concrete, design, diagrams, footings, geotech, hydraulics, loads, rebar, sections, soil, surveying, transportation, units
+from . import beams, concrete, design, diagrams, estimating, footings, geotech, hydraulics, loads, rebar, sections, soil, surveying, transportation, units
 
-__version__ = "0.5.0"
-__all__ = ["beams", "concrete", "design", "diagrams", "footings", "geotech", "hydraulics", "loads", "rebar", "sections", "soil", "surveying", "transportation", "units", "__version__"]
+__version__ = "0.6.0"
+__all__ = ["beams", "concrete", "design", "diagrams", "estimating", "footings", "geotech", "hydraulics", "loads", "rebar", "sections", "soil", "surveying", "transportation", "units", "__version__"]
