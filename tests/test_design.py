@@ -96,3 +96,41 @@ def test_surveying():
     assert surveying.azimuth_to_bearing(225) == "S 45 W"
     e, n = surveying.next_point(0, 0, 100, 90)  # due east
     assert e == pytest.approx(100) and n == pytest.approx(0, abs=1e-9)
+
+
+def test_bearing_capacity_phi_zero():
+    from civilkit import geotech
+    # phi=0: q_ult = 5.7c + gamma*Df
+    q = geotech.ultimate_bearing_capacity_kpa(50, 18, 1.0, 2.0, 0)
+    assert q == pytest.approx(5.7 * 50 + 18)
+
+
+def test_bearing_factors_increase_with_phi():
+    from civilkit import geotech
+    nc30, nq30, _ = geotech.bearing_capacity_factors(30)
+    assert nc30 > 25 and nq30 > 15  # Terzaghi table approx Nc=37, Nq=22
+
+
+def test_horizontal_curve():
+    from civilkit import transportation
+    c = transportation.horizontal_curve(200, 40)
+    assert c["curve_length_m"] == pytest.approx(200 * 40 * 3.14159265 / 180, rel=1e-6)
+
+
+def test_stopping_sight_distance():
+    from civilkit import transportation
+    # 80 km/h level: reaction 55.6 m + braking 72.6 m = ~128 m (AASHTO ~130 m)
+    assert transportation.stopping_sight_distance_m(80) == pytest.approx(128, rel=0.03)
+
+
+def test_hazen_williams():
+    from civilkit import hydraulics
+    # 1000 m, Q=0.1 m3/s, d=0.3 m, C=130 -> hf approx 6.4 m
+    hf = hydraulics.hazen_williams_headloss_m(1000, 0.1, 0.3)
+    assert hf == pytest.approx(6.4, rel=0.05)
+
+
+def test_earthwork():
+    from civilkit import estimating
+    assert estimating.earthwork_average_end_area(10, 20, 30) == pytest.approx(450)
+    assert estimating.earthwork_prismoidal(10, 15, 20, 30) == pytest.approx(450)
