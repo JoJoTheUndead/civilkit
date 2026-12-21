@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-12-21
+- Hazen-Williams pipe head loss in `civilkit.hydraulics`.
+- `civilkit.estimating`: earthwork volumes, brick take-off.
+- Updated design tests (geotech, transportation, hydraulics, estimating).
+
 ## 0.5.0 — 2026-12-21
 - `civilkit.geotech`: Terzaghi bearing capacity.
 - `civilkit.transportation`: horizontal curves, stopping sight distance.

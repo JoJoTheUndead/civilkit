@@ -59,6 +59,7 @@ civilkit soil --phi 30 --height 3
 | `civilkit.surveying` | Bearings, azimuths, traverse coordinates |
 | `civilkit.geotech` | Terzaghi bearing capacity |
 | `civilkit.transportation` | Horizontal curves, stopping sight distance |
+| `civilkit.estimating` | Earthwork volumes, brick take-off |
 | `civilkit.units` | Imperial → SI conversions |
 
 ## Roadmap
