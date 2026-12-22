@@ -137,3 +137,172 @@ def short_column_capacity(ag_mm2, ast_mm2, fc_mpa, fy_mpa, spiral=False):
     po = (0.85 * fc_mpa * (ag_mm2 - ast_mm2) + fy_mpa * ast_mm2) / 1000  # kN
     factor = 0.85 * 0.75 if spiral else 0.80 * 0.65
     return ColumnCapacity(po, factor * po, ast_mm2 / ag_mm2)
+
+
+@dataclass
+class DoublyReinforcedCapacity:
+    mn_knm: float
+    phi: float
+    phi_mn_knm: float
+    neutral_axis_mm: float
+    epsilon_t: float
+    compression_steel_stress_mpa: float
+    compression_steel_yielded: bool
+
+
+def doubly_reinforced_capacity(as_mm2, as_comp_mm2, b_mm, d_mm, d_comp_mm,
+                               fc_mpa, fy_mpa):
+    """ACI 318 moment capacity of a doubly reinforced rectangular section.
+
+    as_comp_mm2 is compression steel at depth d_comp_mm from the
+    compression face. Displaced concrete at the compression steel is
+    neglected. Equilibrium is solved for the neutral axis by bisection.
+    """
+    if min(as_mm2, as_comp_mm2, b_mm, d_mm, d_comp_mm, fc_mpa, fy_mpa) <= 0:
+        raise ValueError("all inputs must be positive")
+    if d_comp_mm >= d_mm:
+        raise ValueError("d_comp_mm must be less than d_mm")
+    b1 = beta1(fc_mpa)
+
+    def steel_stress(strain):
+        return max(-fy_mpa, min(fy_mpa, ES_MPA * strain))
+
+    def residual(c):
+        cc = 0.85 * fc_mpa * b_mm * b1 * c
+        fs_comp = steel_stress(0.003 * (c - d_comp_mm) / c)
+        cs = as_comp_mm2 * fs_comp
+        fs_tens = steel_stress(0.003 * (d_mm - c) / c)
+        t = as_mm2 * fs_tens
+        return cc + cs - t
+
+    lo, hi = 1e-6, 10 * d_mm
+    if residual(lo) > 0 or residual(hi) < 0:
+        raise ValueError("could not bracket neutral axis")
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if residual(mid) < 0:
+            lo = mid
+        else:
+            hi = mid
+    c = (lo + hi) / 2
+    a = b1 * c
+    cc = 0.85 * fc_mpa * b_mm * a
+    fs_comp = steel_stress(0.003 * (c - d_comp_mm) / c)
+    cs = as_comp_mm2 * fs_comp
+    epsilon_t = 0.003 * (d_mm - c) / c
+    epsilon_ty = fy_mpa / ES_MPA
+    if epsilon_t >= 0.005:
+        phi = 0.90
+    elif epsilon_t <= epsilon_ty:
+        phi = 0.65
+    else:
+        phi = 0.65 + 0.25 * (epsilon_t - epsilon_ty) / (0.005 - epsilon_ty)
+    mn = (cc * (d_mm - a / 2) + cs * (d_mm - d_comp_mm)) / 1e6  # kN*m
+    return DoublyReinforcedCapacity(
+        mn, phi, phi * mn, c, epsilon_t, fs_comp,
+        abs(fs_comp) >= fy_mpa - 1e-9)
+
+
+@dataclass
+class DoublyReinforcedSteel:
+    as_tension_mm2: float
+    as_compression_mm2: float
+    singly_reinforced_sufficient: bool
+    compression_steel_yielded: bool
+
+
+def doubly_reinforced_steel(mu_knm, b_mm, d_mm, d_comp_mm, fc_mpa, fy_mpa,
+                            phi=0.90):
+    """Steel required for Mu, adding compression steel beyond the
+    tension-controlled (epsilon_t = 0.005) singly reinforced limit."""
+    if min(mu_knm, b_mm, d_mm, d_comp_mm, fc_mpa, fy_mpa) <= 0:
+        raise ValueError("all inputs must be positive")
+    if d_comp_mm >= d_mm:
+        raise ValueError("d_comp_mm must be less than d_mm")
+    # Tension-controlled limit: c = 0.375 d
+    c_lim = 0.375 * d_mm
+    a_lim = beta1(fc_mpa) * c_lim
+    cc = 0.85 * fc_mpa * b_mm * a_lim
+    mn_lim = cc * (d_mm - a_lim / 2) / 1e6
+    if mu_knm <= phi * mn_lim:
+        req = required_steel(mu_knm, b_mm, d_mm, fc_mpa, fy_mpa, phi)
+        return DoublyReinforcedSteel(req.as_required_mm2, 0.0, True, False)
+    as1 = cc / fy_mpa
+    mn2 = mu_knm / phi - mn_lim
+    fs_comp = min(fy_mpa, ES_MPA * 0.003 * (c_lim - d_comp_mm) / c_lim)
+    if fs_comp <= 0:
+        raise ValueError("compression steel too deep to help; reduce d_comp_mm")
+    as_comp = mn2 * 1e6 / (fs_comp * (d_mm - d_comp_mm))
+    as2 = mn2 * 1e6 / (fy_mpa * (d_mm - d_comp_mm))
+    return DoublyReinforcedSteel(as1 + as2, as_comp, False,
+                                 fs_comp >= fy_mpa - 1e-9)
+
+
+@dataclass
+class InteractionPoint:
+    neutral_axis_mm: float | None  # None for pure compression/tension
+    pn_kn: float
+    mn_knm: float
+    phi: float
+    phi_pn_kn: float
+    phi_mn_knm: float
+
+
+def column_pm_interaction(b_mm, h_mm, as_comp_mm2, as_tens_mm2, d_comp_mm,
+                          fc_mpa, fy_mpa, spiral=False, points=25):
+    """ACI 318 P-M interaction diagram data for a rectangular column.
+
+    Steel is lumped in two layers: as_comp_mm2 at d_comp_mm from the
+    compression face and as_tens_mm2 at h_mm - d_comp_mm. Returns points
+    from the phi*Pn,max cap through pure tension, moments about the
+    section centroid. Tied columns unless spiral=True.
+    """
+    if min(b_mm, h_mm, as_comp_mm2, as_tens_mm2, d_comp_mm,
+           fc_mpa, fy_mpa) <= 0:
+        raise ValueError("all inputs must be positive")
+    if d_comp_mm >= h_mm / 2:
+        raise ValueError("d_comp_mm must be less than h_mm / 2")
+    d_mm = h_mm - d_comp_mm
+    b1 = beta1(fc_mpa)
+    ag = b_mm * h_mm
+    ast = as_comp_mm2 + as_tens_mm2
+    po = (0.85 * fc_mpa * (ag - ast) + fy_mpa * ast) / 1000  # kN
+    phi_comp = 0.75 if spiral else 0.65
+    pn_max = (0.85 if spiral else 0.80) * po
+
+    def phi_from_epsilon_t(epsilon_t):
+        epsilon_ty = fy_mpa / ES_MPA
+        if epsilon_t >= 0.005:
+            return 0.90
+        if epsilon_t <= epsilon_ty:
+            return phi_comp
+        return phi_comp + (0.90 - phi_comp) * (
+            epsilon_t - epsilon_ty) / (0.005 - epsilon_ty)
+
+    def steel_force(as_mm2, strain):
+        stress = max(-fy_mpa, min(fy_mpa, ES_MPA * strain))
+        return as_mm2 * stress / 1000  # kN, compression positive
+
+    results = [InteractionPoint(None, pn_max, 0.0, phi_comp,
+                                phi_comp * pn_max, 0.0)]
+    # Neutral axis depths from deep (compression) to shallow (tension)
+    c_values = [h_mm * f for f in
+                (3.0, 2.0, 1.5, 1.2, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45,
+                 0.4, 0.375, 0.35, 0.3, 0.25, 0.2, 0.15, 0.1)]
+    for c in c_values[:max(1, points)]:
+        a = min(b1 * c, h_mm)
+        cc = 0.85 * fc_mpa * b_mm * a / 1000  # kN
+        f_comp = steel_force(as_comp_mm2, 0.003 * (c - d_comp_mm) / c)
+        f_tens = steel_force(as_tens_mm2, 0.003 * (c - d_mm) / c)
+        pn = cc + f_comp + f_tens
+        mn = (cc * (h_mm / 2 - a / 2)
+              + f_comp * (h_mm / 2 - d_comp_mm)
+              - f_tens * (d_mm - h_mm / 2)) / 1000  # kN*m
+        epsilon_t = 0.003 * (d_mm - c) / c
+        phi = phi_from_epsilon_t(epsilon_t)
+        phi_pn = min(phi * pn, phi_comp * pn_max)
+        results.append(InteractionPoint(c, pn, abs(mn), phi,
+                                        phi_pn, phi * abs(mn)))
+    pt = -ast * fy_mpa / 1000  # pure tension, kN
+    results.append(InteractionPoint(None, pt, 0.0, 0.90, 0.90 * pt, 0.0))
+    return results

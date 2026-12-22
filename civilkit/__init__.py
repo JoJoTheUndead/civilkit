@@ -5,5 +5,5 @@ against the governing code and a licensed engineer.
 """
 from . import beams, concrete, design, diagrams, estimating, footings, geotech, hydraulics, loads, rebar, sections, soil, surveying, transportation, units
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 __all__ = ["beams", "concrete", "design", "diagrams", "estimating", "footings", "geotech", "hydraulics", "loads", "rebar", "sections", "soil", "surveying", "transportation", "units", "__version__"]
