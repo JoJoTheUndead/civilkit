@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-22
+- Doubly reinforced beam design (ACI 318) in `civilkit.design`:
+  capacity with compression steel, required tension/compression steel.
+  Closes issue #4.
+- Column P-M interaction diagram data (ACI 318) in `civilkit.design`.
+  Closes issue #5.
+- Published on PyPI: `pip install civilkit` (Trusted Publishing).
+
 ## 0.6.0 — 2026-12-21
 - Hazen-Williams pipe head loss in `civilkit.hydraulics`.
 - `civilkit.estimating`: earthwork volumes, brick take-off.

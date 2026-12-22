@@ -51,7 +51,7 @@ civilkit soil --phi 30 --height 3
 | `civilkit.concrete` | Nominal mix proportions and material quantities (M5–M25) |
 | `civilkit.rebar` | Bar area, unit weight, bars required, spacing |
 | `civilkit.soil` | Rankine active/passive earth pressure |
-| `civilkit.design` | ACI 318 flexural design (capacity, required/minimum steel) |
+| `civilkit.design` | ACI 318 design: flexure (singly/doubly reinforced), shear, columns + P-M interaction |
 | `civilkit.footings` | Isolated square footing sizing |
 | `civilkit.diagrams` | Shear/moment diagram data |
 | `civilkit.hydraulics` | Manning open-channel flow |
