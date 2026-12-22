@@ -134,3 +134,47 @@ def test_earthwork():
     from civilkit import estimating
     assert estimating.earthwork_average_end_area(10, 20, 30) == pytest.approx(450)
     assert estimating.earthwork_prismoidal(10, 15, 20, 30) == pytest.approx(450)
+
+
+def test_doubly_reinforced_capacity_exceeds_singly():
+    from civilkit.design import doubly_reinforced_capacity, flexural_capacity
+    singly = flexural_capacity(3000, 300, 550, 28, 420)
+    doubly = doubly_reinforced_capacity(3000, 1000, 300, 550, 50, 28, 420)
+    assert doubly.phi_mn_knm > singly.phi_mn_knm
+    assert doubly.neutral_axis_mm < singly.neutral_axis_mm
+
+
+def test_doubly_reinforced_steel_roundtrip():
+    from civilkit.design import (doubly_reinforced_capacity,
+                                 doubly_reinforced_steel)
+    steel = doubly_reinforced_steel(600, 300, 550, 50, 28, 420)
+    assert not steel.singly_reinforced_sufficient
+    assert steel.as_compression_mm2 > 0
+    cap = doubly_reinforced_capacity(steel.as_tension_mm2,
+                                     steel.as_compression_mm2,
+                                     300, 550, 50, 28, 420)
+    assert abs(cap.phi_mn_knm - 600) < 1.0
+
+
+def test_doubly_reinforced_steel_singly_sufficient():
+    from civilkit.design import doubly_reinforced_steel
+    steel = doubly_reinforced_steel(200, 300, 550, 50, 28, 420)
+    assert steel.singly_reinforced_sufficient
+    assert steel.as_compression_mm2 == 0.0
+
+
+def test_column_pm_interaction_endpoints():
+    from civilkit.design import column_pm_interaction, short_column_capacity
+    pts = column_pm_interaction(400, 400, 1500, 1500, 50, 28, 420)
+    cap = short_column_capacity(400 * 400, 3000, 28, 420)
+    assert abs(pts[0].phi_pn_kn - cap.phi_pn_max_kn) < 1.0
+    assert pts[0].phi_mn_knm == 0.0
+    assert pts[-1].pn_kn < 0  # pure tension
+    assert max(p.phi_mn_knm for p in pts) > 200
+
+
+def test_column_pm_interaction_monotonic_pn():
+    from civilkit.design import column_pm_interaction
+    pts = column_pm_interaction(400, 400, 1500, 1500, 50, 28, 420)
+    pns = [p.pn_kn for p in pts[1:]]
+    assert all(a >= b for a, b in zip(pns, pns[1:]))
