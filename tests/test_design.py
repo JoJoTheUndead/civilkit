@@ -178,3 +178,15 @@ def test_column_pm_interaction_monotonic_pn():
     pts = column_pm_interaction(400, 400, 1500, 1500, 50, 28, 420)
     pns = [p.pn_kn for p in pts[1:]]
     assert all(a >= b for a, b in zip(pns, pns[1:]))
+
+
+def test_plot_diagrams_saves_png(tmp_path):
+    pytest.importorskip("matplotlib")
+    from civilkit import diagrams
+    xs, shear, moment = diagrams.simply_supported_udl(w=10, length=6, points=61)
+    out = tmp_path / "diagrams.png"
+    fig = diagrams.plot_diagrams(xs, shear, moment, path=str(out))
+    assert out.exists() and out.stat().st_size > 0
+    assert len(fig.axes) == 2
+    with pytest.raises(ValueError):
+        diagrams.plot_diagrams(xs, shear[:-1], moment)
