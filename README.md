@@ -10,7 +10,7 @@ beams, sections, concrete mixes, rebar, and earth pressure.
 ## Install
 
 ```bash
-pip install .
+pip install civilkit
 ```
 
 ## Quick start
@@ -65,13 +65,14 @@ civilkit soil --phi 30 --height 3
 ## Roadmap
 
 - [x] ACI 318 flexural design helpers (singly reinforced beams)
-- [x] Short column axial capacity (interaction diagram next)
+- [x] Short column axial capacity + P-M interaction diagram data
 - [x] Footing sizing (isolated square; combined next)
-- [ ] Shear force / bending moment diagrams (matplotlib)
+- [x] Shear force / bending moment diagram data + ASCII rendering
+- [x] Shear force / bending moment diagrams (matplotlib, `pip install civilkit[plot]`)
 - [x] Arabic documentation for Saudi university students ([README.ar.md](README.ar.md))
 - [x] Shear design (ACI 318)
-- [ ] Doubly reinforced beams (ACI 318)
-- [ ] Publish to PyPI
+- [x] Doubly reinforced beams (ACI 318)
+- [x] Publish to PyPI ([pypi.org/project/civilkit](https://pypi.org/project/civilkit/))
 
 ## Contributing
 

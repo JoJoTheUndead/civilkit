@@ -10,7 +10,7 @@
 ## التثبيت
 
 ```bash
-pip install .
+pip install civilkit
 ```
 
 ## أمثلة سريعة
@@ -40,8 +40,15 @@ print(f.side_m)
 | `civilkit.concrete` | خلطات خرسانية اسمية وكميات المواد |
 | `civilkit.rebar` | مساحة ووزن وتباعد حديد التسليح |
 | `civilkit.soil` | ضغط التربة الجانبي (Rankine) |
-| `civilkit.design` | تصميم الانحناء للخرسانة المسلحة (ACI 318) |
+| `civilkit.design` | تصميم ACI 318: انحناء (مفرد/مزدوج التسليح)، قص، أعمدة + مخطط P-M |
 | `civilkit.footings` | مقاسات القواعد المنفصلة |
+| `civilkit.diagrams` | بيانات مخططات القص والعزم |
+| `civilkit.hydraulics` | جريان القنوات المفتوحة (Manning) وفقد الضغط في الأنابيب |
+| `civilkit.loads` | تراكيب الأحمال ASCE 7 (LRFD) |
+| `civilkit.surveying` | الاتجاهات والزوايا وإحداثيات المضلع |
+| `civilkit.geotech` | قدرة تحمل التربة (Terzaghi) |
+| `civilkit.transportation` | المنحنيات الأفقية ومسافة الرؤية للتوقف |
+| `civilkit.estimating` | كميات الحفر والطوب |
 | `civilkit.units` | تحويل الوحدات إلى النظام الدولي |
 
 المساهمات مرحب بها — راجع [CONTRIBUTING.md](CONTRIBUTING.md).

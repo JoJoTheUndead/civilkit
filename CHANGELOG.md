@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 — 2026-12-24
+- `civilkit.diagrams.plot_diagrams`: matplotlib shear-force / bending-moment
+  plots (optional `civilkit[plot]` extra; core stays dependency-free).
+
 ## 0.7.0 — 2026-12-22
 - Doubly reinforced beam design (ACI 318) in `civilkit.design`:
   capacity with compression steel, required tension/compression steel.

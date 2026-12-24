@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "civilkit"
-version = "0.7.0"
+version = "0.8.0"
 description = "Small, tested civil-engineering calculation helpers: ACI 318 design, beams, footings, hydraulics, geotech, surveying"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -24,6 +24,9 @@ classifiers = [
 Homepage = "https://github.com/JoJoTheUndead/civilkit"
 Repository = "https://github.com/JoJoTheUndead/civilkit"
 Issues = "https://github.com/JoJoTheUndead/civilkit/issues"
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
 
 [project.scripts]
 civilkit = "civilkit.cli:main"
