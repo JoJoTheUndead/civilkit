@@ -60,6 +60,7 @@ civilkit soil --phi 30 --height 3
 | `civilkit.geotech` | Terzaghi bearing capacity |
 | `civilkit.transportation` | Horizontal curves, stopping sight distance |
 | `civilkit.estimating` | Earthwork volumes, brick take-off |
+| `civilkit.retaining` | Retaining walls: Rankine thrust + surcharge, overturning/sliding/bearing checks |
 | `civilkit.units` | Imperial → SI conversions |
 
 ## Roadmap

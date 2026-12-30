@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 — 2026-12-30
+- `civilkit.retaining`: Rankine active/passive pressure with surcharge,
+  active thrust + line of action, gravity-wall overturning / sliding /
+  eccentricity / base-pressure checks (8 new tests, 44 total).
+
 ## 0.8.0 — 2026-12-24
 - `civilkit.diagrams.plot_diagrams`: matplotlib shear-force / bending-moment
   plots (optional `civilkit[plot]` extra; core stays dependency-free).
